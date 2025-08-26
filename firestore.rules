@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth() { return request.auth != null; }
+    function isSuperAdmin() {
+      return isAuth() && exists(/databases/$(database)/documents/superadmins/$(request.auth.uid));
+    }
+
+    // --- MULTI-TENANT DEMO BASE ---
+    function userDoc(tenantId) {
+      return get(/databases/$(database)/documents/tenants/$(tenantId)/users/$(request.auth.uid));
+    }
+    function inTenant(tenantId) { return isAuth() && userDoc(tenantId).exists(); }
+    function hasRole(tenantId, allowed) { return inTenant(tenantId) && userDoc(tenantId).data.role in allowed; }
+
+    // Superadmin puede leer/escribir TODO
+    match /{document=**} {
+      allow read, write: if isSuperAdmin();
+    }
+
+    // Rutas normales de tenant (por si no eres SA)
+    match /tenants/{tenantId}/{collection=**}/{docId} {
+      allow read: if inTenant(tenantId);
+      allow create, update, delete: if
+        hasRole(tenantId, ['admin']) ||
+        (hasRole(tenantId, ['tech']) &&
+          collection == "services" &&
+          request.resource.data.assignedTechId == request.auth.uid);
+    }
+
+    match /tenants/{tenantId} {
+      allow read: if inTenant(tenantId);
+      allow write: if hasRole(tenantId, ['admin']);
+    }
+  }
+}
+
