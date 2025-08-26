@@ -76,20 +76,24 @@ export default function ServiceForm({ mode }: Props) {
     }
   }
 
-  // Mientras se resuelve el perfil/tenant, no renderizamos el form
   if (loading || !tenantId) return null
 
   return (
-    <form onSubmit={handleSubmit} className="card p-6 space-y-3">
-      <h2 className="font-semibold">
-        {mode === 'admin' ? 'Crear servicio (asignar técnico)' : 'Agregar servicio (mis servicios)'}
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white rounded-2xl shadow p-4 md:p-6 space-y-4 w-full"
+    >
+      <h2 className="font-semibold text-base md:text-lg">
+        {mode === 'admin'
+          ? 'Crear servicio (asignar técnico)'
+          : 'Agregar servicio (mis servicios)'}
       </h2>
 
       {mode === 'admin' && (
-        <div>
-          <label className="text-sm text-gray-600">Técnico</label>
+        <div className="flex flex-col">
+          <label className="text-sm text-gray-600 mb-1">Técnico</label>
           <select
-            className="border rounded px-3 py-2 w-full"
+            className="border rounded-lg px-3 py-2 w-full text-sm md:text-base"
             value={assignedTechId}
             onChange={e => setAssignedTechId(e.target.value)}
             required
@@ -103,53 +107,58 @@ export default function ServiceForm({ mode }: Props) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="text-sm text-gray-600">Cliente</label>
+      {/* Grid responsive */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex flex-col">
+          <label className="text-sm text-gray-600 mb-1">Cliente</label>
           <input
-            className="border rounded px-3 py-2 w-full"
+            className="border rounded-lg px-3 py-2 w-full text-sm md:text-base"
             value={customer}
             onChange={e => setCustomer(e.target.value)}
             required
           />
         </div>
-        <div>
-          <label className="text-sm text-gray-600">Dirección</label>
+        <div className="flex flex-col">
+          <label className="text-sm text-gray-600 mb-1">Dirección</label>
           <input
-            className="border rounded px-3 py-2 w-full"
+            className="border rounded-lg px-3 py-2 w-full text-sm md:text-base"
             value={address}
             onChange={e => setAddress(e.target.value)}
             required
           />
         </div>
-        <div>
-          <label className="text-sm text-gray-600">Marca</label>
+        <div className="flex flex-col">
+          <label className="text-sm text-gray-600 mb-1">Marca</label>
           <input
-            className="border rounded px-3 py-2 w-full"
+            className="border rounded-lg px-3 py-2 w-full text-sm md:text-base"
             value={brand}
             onChange={e => setBrand(e.target.value)}
           />
         </div>
-        <div>
-          <label className="text-sm text-gray-600">Modelo</label>
+        <div className="flex flex-col">
+          <label className="text-sm text-gray-600 mb-1">Modelo</label>
           <input
-            className="border rounded px-3 py-2 w-full"
+            className="border rounded-lg px-3 py-2 w-full text-sm md:text-base"
             value={model}
             onChange={e => setModel(e.target.value)}
           />
         </div>
       </div>
 
-      <div>
-        <label className="text-sm text-gray-600">Notas</label>
+      <div className="flex flex-col">
+        <label className="text-sm text-gray-600 mb-1">Notas</label>
         <textarea
-          className="border rounded px-3 py-2 w-full"
+          className="border rounded-lg px-3 py-2 w-full text-sm md:text-base"
+          rows={3}
           value={notes}
           onChange={e => setNotes(e.target.value)}
         />
       </div>
 
-      <button disabled={saving} className="bg-sky-600 text-white rounded px-3 py-2 disabled:opacity-50 cursor-pointer">
+      <button
+        disabled={saving}
+        className="w-full md:w-auto bg-sky-600 text-white rounded-lg px-4 py-2 text-sm md:text-base font-medium hover:bg-sky-700 transition disabled:opacity-50"
+      >
         {saving ? 'Guardando…' : 'Guardar servicio'}
       </button>
     </form>

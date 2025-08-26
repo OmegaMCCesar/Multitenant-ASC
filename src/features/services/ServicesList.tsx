@@ -27,7 +27,7 @@ interface Service {
   model: string
   assignedTechId: string
   status: ServiceStatus
-  createdAt?: any // Firestore Timestamp recomendado
+  createdAt?: any
 }
 
 // 🎨 Mapa de estilos por estado
@@ -43,10 +43,10 @@ const statusStyles: Record<
   default:    { badge: 'bg-gray-100 text-black',   border: 'border-2 border-gray-300'  },
 }
 
-// ===== Helpers de fecha (LOCAL, sin desfase) =====
+// ===== Helpers de fecha =====
 function parseLocalYMD(s: string): Date {
   const [y, m, d] = s.split('-').map(Number)
-  return new Date(y, (m ?? 1) - 1, d ?? 1, 0, 0, 0, 0) // 00:00 LOCAL
+  return new Date(y, (m ?? 1) - 1, d ?? 1, 0, 0, 0, 0)
 }
 function startOfDayLocal(d: Date) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0)
@@ -64,9 +64,8 @@ function fmtYMD(d: Date) {
 export default function ServicesList() {
   const { profile, loading } = useAuth()
   const [rows, setRows] = useState<Service[]>([])
-  const [selectedDay, setSelectedDay] = useState<string>('') // 'YYYY-MM-DD'
+  const [selectedDay, setSelectedDay] = useState<string>('')
 
-  // Suscripción dinámica: por rol (tech) y por rango de fecha (createdAt)
   useEffect(() => {
     if (!profile?.tenantId) return
 
@@ -74,13 +73,10 @@ export default function ServicesList() {
     const isTech = profile.role === 'tech'
 
     let q: Query
-
     if (selectedDay) {
       const day = parseLocalYMD(selectedDay)
       const from = Timestamp.fromDate(startOfDayLocal(day))
       const to   = Timestamp.fromDate(endOfDayLocal(day))
-
-      // Rango + (opcional) assignedTechId para técnicos
       q = isTech
         ? query(
             base,
@@ -122,7 +118,6 @@ export default function ServicesList() {
     [selectedDay],
   )
 
-  // Atajos
   const setHoy = () => setSelectedDay(fmtYMD(new Date()))
   const setAyer = () => {
     const d = new Date()
@@ -134,21 +129,27 @@ export default function ServicesList() {
   if (loading || !profile?.tenantId) return null
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 max-w-5xl mx-auto p-3 md:p-6">
       {/* Filtro por fecha */}
       <div className="rounded-lg border bg-white p-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div className="text-sm text-gray-700">{headerText}</div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <label className="text-xs text-gray-600">Filtrar por día:</label>
           <input
             type="date"
             value={selectedDay}
             onChange={(e) => setSelectedDay(e.target.value)}
-            className="w-44 rounded-lg border px-3 py-1.5 text-sm"
+            className="w-full md:w-44 rounded-lg border px-3 py-1.5 text-sm"
           />
-          <button onClick={setHoy} className="text-xs px-3 py-1.5 rounded-lg border hover:bg-gray-50">Hoy</button>
-          <button onClick={setAyer} className="text-xs px-3 py-1.5 rounded-lg border hover:bg-gray-50">Ayer</button>
-          <button onClick={limpiar} className="text-xs px-3 py-1.5 rounded-lg border hover:bg-gray-50">Quitar</button>
+          <button onClick={setHoy} className="w-full md:w-auto text-xs px-3 py-1.5 rounded-lg border hover:bg-gray-50">
+            Hoy
+          </button>
+          <button onClick={setAyer} className="w-full md:w-auto text-xs px-3 py-1.5 rounded-lg border hover:bg-gray-50">
+            Ayer
+          </button>
+          <button onClick={limpiar} className="w-full md:w-auto text-xs px-3 py-1.5 rounded-lg border hover:bg-gray-50">
+            Quitar
+          </button>
         </div>
       </div>
 
@@ -161,16 +162,16 @@ export default function ServicesList() {
             to={`/services/${s.id}`}
             className={`block rounded-lg bg-white p-4 hover:shadow-sm transition ${style.border}`}
           >
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
-                <div className="text-sm text-gray-500">
+                <div className="text-sm md:text-base text-gray-500">
                   {s.brand} · {s.model}
                 </div>
-                <div className="font-medium">
+                <div className="font-medium text-sm md:text-base">
                   {s.customer} — {s.address}
                 </div>
               </div>
-              <span className={`px-2 py-1 rounded font-semibold text-xs ${style.badge}`}>
+              <span className={`px-2 py-1 rounded font-semibold text-xs md:text-sm self-start sm:self-auto ${style.badge}`}>
                 {s.status}
               </span>
             </div>
@@ -179,11 +180,10 @@ export default function ServicesList() {
       })}
 
       {rows.length === 0 && (
-        <div className="rounded-lg border-2 border-gray-300 p-6 text-gray-600 bg-white">
+        <div className="rounded-lg border-2 border-gray-300 p-6 text-gray-600 bg-white text-center">
           No hay servicios.
         </div>
       )}
     </div>
   )
 }
-

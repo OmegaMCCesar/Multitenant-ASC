@@ -9,7 +9,9 @@ function NavItem({ to, label }: { to: string; label: string }) {
     <Link
       to={to}
       aria-current={active ? 'page' : undefined}
-      className={`block px-3 py-2 rounded-lg hover:bg-gray-100 ${active ? 'bg-gray-100 font-medium' : ''}`}
+      className={`block px-3 py-2 rounded-lg hover:bg-gray-100 ${
+        active ? 'bg-gray-100 font-medium' : ''
+      }`}
     >
       {label}
     </Link>
@@ -24,10 +26,9 @@ export default function Sidebar() {
   const { profile, loading } = useAuth()
   const { isSA, loading: saLoading } = useSuperAdmin()
 
-  // Evita parpadeo mientras resuelven sesión y claims
   if (loading || saLoading) {
     return (
-      <aside className="col-span-3">
+      <aside className="w-full md:w-auto">
         <div className="card p-4 space-y-3">
           <div className="h-4 w-40 bg-gray-100 rounded" />
           <div className="h-3 w-52 bg-gray-100 rounded" />
@@ -43,8 +44,8 @@ export default function Sidebar() {
     profile?.role ? `(${profile.role})` : (isSA ? '(superadmin)' : '')
 
   return (
-    <aside className="col-span-3 space-y-4">
-      <div className="card p-4 space-y-3">
+    <aside className="w-full md:w-auto flex-shrink-0">
+      <div className="card p-4 space-y-3 h-full overflow-y-auto">
         <div className="text-sm text-gray-500">ASC Multitenant</div>
 
         <div className="text-xs text-gray-600">
@@ -72,7 +73,6 @@ export default function Sidebar() {
             <div className="pt-2 text-[11px] uppercase tracking-wide text-gray-500">Administración</div>
             <NavItem to="/admin/services" label="Servicios (Admin)" />
             <NavItem to="/technicians" label="Técnicos" />
-            {/* Altas de cuentas las hace el SuperAdmin, ocultamos crear técnico */}
             <NavItem to="/settings" label="Configuración" />
           </>
         )}
@@ -102,7 +102,7 @@ export default function Sidebar() {
           </>
         )}
 
-        {/* Sin rol/tenant aún (cuenta recién creada sin perfil) */}
+        {/* Sin rol/tenant aún */}
         {!isSA && !profile?.role && (
           <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded p-2">
             Esta cuenta está pendiente de aprovisionamiento. Contacta a soporte para asignar un rol.
