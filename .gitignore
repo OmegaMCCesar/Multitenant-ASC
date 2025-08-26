@@ -12,7 +12,9 @@ dist
 dist-ssr
 *.local
 .env.local
-
+echo "tools/serviceAccount.json" >> .gitignore
+.env.*.local
+.cache
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
